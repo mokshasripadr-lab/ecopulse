@@ -1,0 +1,444 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPulse - Smart Community Tracker</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-color: #c9d1d9;
+            --text-bright: #f0f6fc;
+            --primary-glow: #00ff87;
+            --primary-dim: #00aa5b;
+            --accent-glow: #60efff;
+            --border-color: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+        }
+
+        header h1 {
+            color: var(--text-bright);
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(0, 255, 135, 0.2);
+        }
+
+        header h1 span {
+            color: var(--primary-glow);
+            text-shadow: 0 0 15px rgba(0, 255, 135, 0.6);
+        }
+
+        header p {
+            color: #8b949e;
+            font-size: 1.1rem;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 135, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 255, 135, 0.05);
+        }
+
+        .card h2 {
+            color: var(--text-bright);
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .input-label-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+
+        .input-value {
+            font-family: monospace;
+            font-size: 1rem;
+            color: var(--primary-glow);
+            background: rgba(0, 255, 135, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #21262d;
+            outline: none;
+            transition: background 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-glow);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--text-bright);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-dim), #007a41);
+            color: var(--text-bright);
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 170, 91, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate:hover {
+            background: linear-gradient(135deg, var(--primary-glow), var(--primary-dim));
+            box-shadow: 0 0 20px rgba(0, 255, 135, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .score-num {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary-glow);
+            text-shadow: 0 0 20px rgba(0, 255, 135, 0.3);
+            margin: 0.5rem 0;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+        }
+
+        .score-status {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .recommendations-title {
+            font-size: 1.1rem;
+            color: var(--text-bright);
+            margin-top: 0.5rem;
+        }
+
+        .rec-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--accent-glow);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1rem;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .rec-card.priority-high {
+            border-left-color: #ff5555;
+        }
+
+        .rec-card.priority-med {
+            border-left-color: #ffb86c;
+        }
+
+        .rec-card.priority-low {
+            border-left-color: var(--primary-glow);
+        }
+
+        .rec-card h4 {
+            color: var(--text-bright);
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .rec-card p {
+            font-size: 0.85rem;
+            color: #8b949e;
+            line-height: 1.4;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem 0 1rem 0;
+            color: #484f58;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EcoPulse // <span>Smart Community Tracker</span></h1>
+        <p>Google Gen AI Academy Track: AI for Better Living and Smarter Communities</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Community Metrics</h2>
+            
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="energy">Energy Usage Intensity</label>
+                    <span class="input-value" id="energyVal">50 kWh/m²</span>
+                </div>
+                <input type="range" id="energy" min="10" max="150" value="50">
+            </div>
+
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="waste">Waste Disposal Efficiency</label>
+                    <span class="input-value" id="wasteVal">65%</span>
+                </div>
+                <input type="range" id="waste" min="10" max="100" value="65">
+            </div>
+
+            <div class="input-group">
+                <div class="input-label-container">
+                    <label class="input-label" for="water">Water Recycling Rate</label>
+                    <span class="input-value" id="waterVal">40%</span>
+                </div>
+                <input type="range" id="water" min="0" max="100" value="40">
+            </div>
+
+            <button class="btn-calculate" id="calculateBtn">Calculate AI Recommendations</button>
+        </section>
+
+        <section class="card results-panel">
+            <h2>AI Analysis Dashboard</h2>
+            
+            <div class="score-display">
+                <div class="score-label">Community Health Score</div>
+                <div class="score-num" id="healthScore">--</div>
+                <div class="score-status" id="healthStatus">Adjust inputs and calculate</div>
+            </div>
+
+            <div>
+                <h3 class="recommendations-title">Targeted AI Optimization Plan</h3>
+                <div id="recommendationsContainer" style="margin-top: 1rem;">
+                    <p style="color: #484f58; font-style: italic; font-size: 0.9rem;">Run the AI diagnostic to populate real-time urban management actions.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 EcoPulse Tracker &bull; Powered by Generative AI Paradigms for Smarter Living
+    </footer>
+
+    <script>
+        // DOM Elements
+        const energySlider = document.getElementById('energy');
+        const wasteSlider = document.getElementById('waste');
+        const waterSlider = document.getElementById('water');
+
+        const energyVal = document.getElementById('energyVal');
+        const wasteVal = document.getElementById('wasteVal');
+        const waterVal = document.getElementById('waterVal');
+
+        const calculateBtn = document.getElementById('calculateBtn');
+        const healthScoreDisplay = document.getElementById('healthScore');
+        const healthStatusDisplay = document.getElementById('healthStatus');
+        const recContainer = document.getElementById('recommendationsContainer');
+
+        // Dynamic Label Value Updates
+        energySlider.addEventListener('input', (e) => energyVal.textContent = `${e.target.value} kWh/m²`);
+        wasteSlider.addEventListener('input', (e) => wasteVal.textContent = `${e.target.value}%`);
+        waterSlider.addEventListener('input', (e) => waterVal.textContent = `${e.target.value}%`);
+
+        // Compute Logic & Card Generation
+        function calculateCommunityHealth() {
+            const energy = parseInt(energySlider.value);
+            const waste = parseInt(wasteSlider.value);
+            const water = parseInt(waterSlider.value);
+
+            // Normalize values out of 100 (For Energy: lower usage = higher score component)
+            const energyScore = Math.max(0, 100 - ((energy - 10) / 140) * 100);
+            const wasteScore = waste;
+            const waterScore = water;
+
+            // Simple weighted average index
+            const rawScore = Math.round((energyScore * 0.4) + (wasteScore * 0.35) + (waterScore * 0.25));
+            
+            // Render Score
+            healthScoreDisplay.textContent = rawScore;
+            
+            // Determine Health Status and Accent
+            let statusText = '';
+            let statusColor = '';
+            if (rawScore >= 75) {
+                statusText = 'Optimized Ecosystem';
+                statusColor = 'var(--primary-glow)';
+            } else if (rawScore >= 45) {
+                statusText = 'Moderate Environmental Load';
+                statusColor = '#ffb86c';
+            } else {
+                statusText = 'Critical Intervention Required';
+                statusColor = '#ff5555';
+            }
+            healthStatusDisplay.textContent = statusText;
+            healthStatusDisplay.style.color = statusColor;
+
+            // Generate Recommendations mimicking LLM targeted priorities
+            recContainer.innerHTML = ''; // Reset container
+            let actions = [];
+
+            // Energy Action Rules
+            if (energy > 100) {
+                actions.push({
+                    title: "Deploy Multi-Agent HVAC Micro-Balancing",
+                    desc: "Energy baseline exceeds safe sector density. Run predictive AI adjustments on commercial load scheduling during peak solar variance windows.",
+                    priority: "priority-high"
+                });
+            } else if (energy > 60) {
+                actions.push({
+                    title: "Optimize District Grid Routing",
+                    desc: "Moderate standard consumption observed. Enable minor peer-to-peer load leveling structures across regional battery stores.",
+                    priority: "priority-med"
+                });
+            }
+
+            // Waste Action Rules
+            if (waste < 50) {
+                actions.push({
+                    title: "Automate Fleet Logistics Re-routing",
+                    desc: "Severe drop in systematic sorting collection. Implement real-time bin telemetry models to reorganize automated collector path priorities.",
+                    priority: "priority-high"
+                });
+            } else if (waste < 80) {
+                actions.push({
+                    title: "Optical Sorting Calibration Updates",
+                    desc: "Minor impurities impacting regional performance. Deploy updated Edge-vision patterns to municipal conveyor sorting lines.",
+                    priority: "priority-med"
+                });
+            }
+
+            // Water Action Rules
+            if (water < 40) {
+                actions.push({
+                    title: "Activate Greywater Loop Integration",
+                    desc: "Recycling floor reached. Trigger community automation parameters to prioritize reclaimed greywater usage for landscape irrigation frameworks.",
+                    priority: "priority-high"
+                });
+            } else {
+                actions.push({
+                    title: "Smart Aquifer Replenishment Steady",
+                    desc: "Current extraction metrics balance nicely with dynamic urban reuse schemes.",
+                    priority: "priority-low"
+                });
+            }
+
+            // Render Generated Recommendation DOM elements
+            actions.forEach(action => {
+                const element = document.createElement('div');
+                element.className = `rec-card ${action.priority}`;
+                element.innerHTML = `
+                    <h4>${action.title}</h4>
+                    <p>${action.desc}</p>
+                `;
+                recContainer.appendChild(element);
+            });
+        }
+
+        // Event Listener Trigger
+        calculateBtn.addEventListener('click', calculateCommunityHealth);
+        
+        // Initial setup run
+        calculateCommunityHealth();
+    </script>
+</body>
+</html>
